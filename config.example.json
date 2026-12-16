@@ -1,0 +1,15 @@
+{
+  "my_name": "Lorem",
+  "notes_dir": "~/Documents/meeting-notes",
+  "auto_record": false,
+  "auto_generate": false,
+  "whisper_model": "small",
+  "language": null,
+  "keep_audio": false,
+  "notify": true,
+  "vocabulary": ["Lorem", "Ipsum", "Dolor", "Sit Amet", "Consectetur", "Adipiscing", "Elit", "Sed Do"],
+  "engine": "",
+  "providers": [
+    {"id": "claude", "type": "claude_plan", "name": "Claude", "base_url": "", "model": ""}
+  ]
+}

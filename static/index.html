@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gist</title>
+<style>
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url(/fonts/inter-latin-wght-normal.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url(/fonts/inter-latin-ext-wght-normal.woff2) format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  :root {
+    color-scheme: dark;
+    --bg: #09090C; --side: #0C0C10; --s1: rgba(255,255,255,.035); --s2: rgba(255,255,255,.06); --s3: rgba(255,255,255,.09);
+    --b1: rgba(255,255,255,.07); --b2: rgba(255,255,255,.12); --b3: rgba(255,255,255,.18);
+    --t1: #EDEDF2; --t2: #B4B4BF; --t3: #8C8C99;
+    --acc: #A497FF; --acc2: #7C66FF; --accbg: rgba(124,102,255,.14);
+    --grad: linear-gradient(135deg, #6A4BFF 0%, #A33DF2 55%, #D93F84 100%);
+    --rec: #FF5C77; --recbg: rgba(255,92,119,.12); --ok: #4ADE9B; --okbg: rgba(74,222,155,.1); --warn: #FFC066;
+    --me: #A497FF; --other: #FF9F6B;
+    --r: 14px; --ease: cubic-bezier(.2,.8,.2,1);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: Inter, Ubuntu, system-ui, sans-serif; font-feature-settings: "cv11", "ss01", "ss03"; color: var(--t1);
+         background: var(--bg); display: flex; font-size: 14px; letter-spacing: -.006em; -webkit-font-smoothing: antialiased; overflow: hidden; }
+  button { font: inherit; color: inherit; }
+  svg { flex: none; }
+  ::selection { background: rgba(124,102,255,.4); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+  :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+  /* ---------- sidebar ---------- */
+  aside { width: 268px; flex: none; background: var(--side); border-right: 1px solid var(--b1); display: flex; flex-direction: column; min-height: 0; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 18px 18px 16px; font-size: 17px; font-weight: 650; letter-spacing: -.02em; }
+  .logo { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--grad);
+          box-shadow: 0 0 0 1px rgba(255,255,255,.15) inset, 0 6px 20px -4px rgba(163,61,242,.6); }
+  .newbtn { margin: 0 12px; display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; border-radius: 10px;
+            border: 1px solid var(--b2); background: var(--s1); cursor: pointer; font-weight: 550; transition: background .15s; }
+  .newbtn:hover { background: var(--s2); }
+  .rdot { width: 8px; height: 8px; border-radius: 50%; background: var(--rec); box-shadow: 0 0 10px var(--rec); flex: none; }
+  .kbd { margin-left: auto; font-size: 11px; color: var(--t3); border: 1px solid var(--b2); border-radius: 5px; padding: 1px 6px; font-weight: 500; }
+  .search { position: relative; margin: 10px 12px 4px; }
+  .search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--t3); }
+  .search input { width: 100%; height: 34px; border-radius: 9px; border: 1px solid transparent; background: var(--s1); color: var(--t1);
+                  padding: 0 34px 0 33px; font: inherit; font-size: 13px; }
+  .search input:focus { outline: none; border-color: var(--b2); background: var(--s2); }
+  .search .kbd { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); }
+  #list { flex: 1; overflow-y: auto; padding: 4px 8px 12px; }
+  .day { font-size: 11px; font-weight: 600; color: var(--t3); letter-spacing: .04em; text-transform: uppercase; padding: 16px 10px 6px; }
+  .row { position: relative; }
+  .item { display: block; width: 100%; text-align: left; padding: 8px 38px 8px 10px; border-radius: 9px; border: 0; background: none; cursor: pointer; transition: background .12s; }
+  .item:hover { background: var(--s1); }
+  .item.sel { background: var(--s2); }
+  .item.sel::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 2px; border-radius: 2px; background: var(--acc); }
+  .item .t { font-weight: 550; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t1); }
+  .item .meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--t3); margin-top: 2px; }
+  .sdot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+  .trash { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 7px; border: 0; background: none;
+           color: var(--t3); cursor: pointer; display: grid; place-items: center; opacity: 0; transition: opacity .12s; }
+  .row:hover .trash, .trash:focus-visible { opacity: 1; }
+  .trash:hover { background: var(--recbg); color: var(--rec); }
+  .confirm { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; margin: 2px 0; border-radius: 10px; background: var(--recbg);
+             border: 1px solid rgba(255,92,119,.25); font-size: 12.5px; color: #FFC2CC; }
+  .foot { border-top: 1px solid var(--b1); padding: 8px; }
+  .navbtn { display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 10px; border-radius: 9px; border: 0; background: none;
+            cursor: pointer; color: var(--t2); font-weight: 500; }
+  .navbtn:hover { background: var(--s1); color: var(--t1); }
+  .navbtn.on { background: var(--s2); color: var(--t1); }
+  .empty { color: var(--t3); font-size: 13px; padding: 12px 10px; }
+
+  /* ---------- main ---------- */
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; isolation: isolate; }
+  .main::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(700px 360px at 78% -8%, rgba(124,102,255,.16), transparent 70%), radial-gradient(520px 300px at 18% -12%, rgba(217,63,132,.09), transparent 70%); }
+  .topbar { height: 54px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 20px 0 24px; border-bottom: 1px solid var(--b1);
+            background: rgba(9,9,12,.55); backdrop-filter: blur(14px); }
+  .crumb { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; color: var(--t3); font-size: 13px; overflow: hidden; white-space: nowrap; }
+  .crumb b { color: var(--t1); font-weight: 550; overflow: hidden; text-overflow: ellipsis; }
+  .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .scroll { flex: 1; overflow-y: auto; }
+  .fade { animation: fade .35s var(--ease); }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 10px; cursor: pointer;
+         font-size: 13.5px; font-weight: 550; border: 1px solid var(--b2); background: var(--s1); color: var(--t1); white-space: nowrap;
+         transition: background .15s, border-color .15s, transform .1s, box-shadow .2s; }
+  .btn:hover { background: var(--s2); border-color: var(--b3); }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .5; cursor: default; transform: none; }
+  .btn.pri { border: 0; background: var(--grad); color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.14) inset, 0 8px 24px -8px rgba(163,61,242,.7); }
+  .btn.pri:hover { filter: brightness(1.1); }
+  .btn.recb { border: 0; background: var(--rec); color: #fff; box-shadow: 0 8px 24px -8px rgba(255,92,119,.8); }
+  .btn.recb:hover { filter: brightness(1.08); }
+  .btn.danger { color: #FF9AAA; } .btn.danger:hover { background: var(--recbg); border-color: rgba(255,92,119,.35); }
+  .btn.lg { height: 46px; padding: 0 20px; font-size: 14.5px; border-radius: 12px; }
+  .btn.sm { height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 8px; }
+  .btn.icon { width: 36px; padding: 0; }
+  .btn.full { width: 100%; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+          white-space: nowrap; font-variant-numeric: tabular-nums; border: 1px solid var(--b1); background: var(--s1); color: var(--t2); }
+  .pill.rec { color: #FFD0D8; background: var(--recbg); border-color: rgba(255,92,119,.3); }
+  .pill.ok { color: var(--ok); background: var(--okbg); border-color: rgba(74,222,155,.25); }
+  .pill.acc { color: #CFC8FF; background: var(--accbg); border-color: rgba(124,102,255,.3); }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rec); animation: blink 1.6s ease-in-out infinite; }
+  @keyframes blink { 0%,100% { box-shadow: 0 0 0 0 rgba(255,92,119,.6); } 50% { box-shadow: 0 0 0 5px rgba(255,92,119,0); opacity: .7; } }
+
+  .eyebrow { font-size: 12px; font-weight: 600; color: var(--t3); letter-spacing: .05em; text-transform: uppercase; }
+  .grad-text { background: linear-gradient(90deg, #C9BFFF, #F3A6D0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  label.l { display: block; font-size: 12.5px; font-weight: 600; color: var(--t2); margin-bottom: 7px; }
+  .hint { font-size: 12.5px; color: var(--t3); line-height: 1.5; }
+  .in { width: 100%; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--b2); background: rgba(255,255,255,.03); color: var(--t1);
+        font: inherit; transition: border-color .15s, box-shadow .15s, background .15s; }
+  .in:hover { border-color: var(--b3); }
+  .in:focus { outline: none; border-color: rgba(164,151,255,.7); box-shadow: 0 0 0 4px rgba(124,102,255,.16); background: rgba(255,255,255,.045); }
+  textarea.in { height: auto; min-height: 92px; padding: 11px 12px; line-height: 1.55; resize: vertical; }
+  select.in { appearance: none; padding-right: 34px; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238C8C99' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; }
+  select.in option, select.in optgroup { background: #16161C; color: var(--t1); }
+  .in[readonly] { color: var(--t3); }
+  .card { background: var(--s1); border: 1px solid var(--b1); border-radius: var(--r); }
+  .center { flex: 1; display: grid; place-items: center; padding: 32px; }
+  .err { background: var(--recbg); border: 1px solid rgba(255,92,119,.25); color: #FFC2CC; border-radius: 12px; padding: 12px 14px; font-size: 13px; white-space: pre-wrap; line-height: 1.5; }
+
+  /* ---------- home ---------- */
+  .home { max-width: 880px; margin: 0 auto; padding: 10vh 32px 60px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .home h1 { margin: 10px 0 0; font-size: 40px; font-weight: 650; letter-spacing: -.035em; line-height: 1.1; }
+  .home .sub { margin: 12px 0 0; color: var(--t2); font-size: 16px; }
+  .titlebox { margin-top: 36px; width: 520px; max-width: 100%; }
+  .titlebox input { width: 100%; height: 56px; border-radius: 16px; border: 1px solid var(--b2); background: rgba(255,255,255,.035);
+                    color: var(--t1); font: inherit; font-size: 17px; padding: 0 20px; text-align: center; transition: all .2s; }
+  .titlebox input::placeholder { color: var(--t3); }
+  .titlebox input:focus { outline: none; border-color: rgba(164,151,255,.6); box-shadow: 0 0 0 5px rgba(124,102,255,.14), 0 20px 50px -20px rgba(124,102,255,.5); }
+  .recbig { margin-top: 30px; position: relative; width: 92px; height: 92px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
+            background: radial-gradient(circle at 35% 30%, #FF8095, #F23C5F 60%, #C81E45); color: #fff;
+            box-shadow: 0 0 0 1px rgba(255,255,255,.2) inset, 0 0 0 10px rgba(255,92,119,.08), 0 18px 50px -10px rgba(255,92,119,.75); transition: transform .2s var(--ease); }
+  .recbig:hover { transform: scale(1.05); }
+  .recbig:active { transform: scale(.97); }
+  .recbig::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; border: 1px solid rgba(255,92,119,.35); animation: ring 2.4s ease-out infinite; }
+  @keyframes ring { from { transform: scale(.9); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
+  .reclabel { margin-top: 14px; font-weight: 600; } .reclabel .hint { font-weight: 400; margin-left: 6px; }
+  .feats { margin-top: 28px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .feat { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--b1); background: var(--s1); font-size: 12.5px; color: var(--t2); }
+  .recent { margin-top: 64px; width: 100%; text-align: left; }
+  .recent-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .rcard { text-align: left; padding: 16px; border-radius: 14px; border: 1px solid var(--b1); background: var(--s1); cursor: pointer; transition: all .2s var(--ease); display: flex; flex-direction: column; gap: 10px; }
+  .rcard:hover { background: var(--s2); border-color: var(--b2); transform: translateY(-2px); }
+  .rcard b { font-weight: 600; font-size: 14.5px; line-height: 1.35; }
+  .rcard .meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--t3); }
+  .stats { display: flex; gap: 24px; color: var(--t3); font-size: 12.5px; }
+  .stats b { color: var(--t1); font-weight: 600; font-size: 13px; margin-right: 4px; }
+
+  /* ---------- recording ---------- */
+  .recwrap { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 42%); }
+  .stage { display: flex; flex-direction: column; min-height: 0; padding: 36px 40px 28px; gap: 24px; overflow-y: auto; }
+  .stage h1 { margin: 10px 0 0; font-size: 26px; font-weight: 650; letter-spacing: -.03em; line-height: 1.2; }
+  .timer { font-size: 76px; font-weight: 250; letter-spacing: -.04em; font-variant-numeric: tabular-nums; line-height: 1; }
+  .wave { height: 150px; display: grid; grid-template-rows: 1fr 1fr; gap: 6px; padding: 10px 0; }
+  .wrow { display: flex; gap: 3px; }
+  .wrow.top { align-items: flex-end; } .wrow.bot { align-items: flex-start; }
+  .wrow i { flex: 1; border-radius: 3px; min-height: 2px; transition: height .14s linear; }
+  .wrow.top i { background: linear-gradient(to top, rgba(164,151,255,.35), #A497FF); }
+  .wrow.bot i { background: linear-gradient(to bottom, rgba(255,159,107,.35), #FF9F6B); }
+  .legend { display: flex; gap: 18px; font-size: 12.5px; color: var(--t3); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; } .legend i { width: 8px; height: 8px; border-radius: 2px; }
+  .side-panel { border-left: 1px solid var(--b1); display: flex; flex-direction: column; min-height: 0; background: rgba(255,255,255,.012); }
+  .ph { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 22px; border-bottom: 1px solid var(--b1); font-weight: 600; }
+  .ph small { font-weight: 400; color: var(--t3); font-size: 12px; }
+  .live { flex: 1; overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 16px; }
+  .tl { display: flex; gap: 12px; animation: fade .3s var(--ease); }
+  .av { width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #0B0B0F; }
+  .av.me { background: linear-gradient(135deg, #C4BAFF, #8F7CFF); } .av.other { background: linear-gradient(135deg, #FFC49F, #FF8E5E); }
+  .tl .who { display: flex; gap: 8px; align-items: baseline; font-size: 13px; font-weight: 600; }
+  .tl .who time { font-weight: 400; font-size: 12px; color: var(--t3); font-variant-numeric: tabular-nums; }
+  .tl .tx { color: var(--t2); line-height: 1.55; margin-top: 2px; }
+  .listening { display: flex; align-items: center; gap: 10px; color: var(--t3); }
+  .dots i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--t3); margin-right: 3px; animation: dot 1.2s infinite; }
+  .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes dot { 0%,80%,100% { opacity: .25; } 40% { opacity: 1; } }
+
+  /* ---------- flow (recorded / generating / failed) ---------- */
+  .flow { max-width: 680px; margin: 0 auto; padding: 56px 32px 60px; display: flex; flex-direction: column; gap: 24px; }
+  .flow h1 { margin: 0; font-size: 30px; font-weight: 650; letter-spacing: -.03em; line-height: 1.2; }
+  .okmark { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--okbg); color: var(--ok); border: 1px solid rgba(74,222,155,.25); }
+  .models { display: flex; flex-direction: column; gap: 14px; }
+  .mgroup .eyebrow { margin-bottom: 8px; display: block; }
+  .mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+  .mopt { position: relative; }
+  .mopt input { position: absolute; opacity: 0; pointer-events: none; }
+  .mopt label { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--b1); background: var(--s1); cursor: pointer; transition: all .15s; min-height: 56px; }
+  .mopt label:hover { border-color: var(--b2); background: var(--s2); }
+  .mopt input:checked + label { border-color: rgba(164,151,255,.75); background: var(--accbg); box-shadow: 0 0 0 3px rgba(124,102,255,.15); }
+  .mopt input:focus-visible + label { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .mopt .nm { font-weight: 600; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mopt .sb { font-size: 11.5px; color: var(--t3); }
+  .mic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+  .mic.local { background: rgba(74,222,155,.12); color: var(--ok); }
+  .mic.claude { background: rgba(255,159,107,.14); color: #FFB089; }
+  .mic.cloud { background: rgba(124,160,255,.14); color: #9DB7FF; }
+  .mic.key { background: var(--accbg); color: var(--acc); }
+  .orb { width: 72px; height: 72px; border-radius: 50%; background: conic-gradient(from 0deg, #6A4BFF, #A33DF2, #D93F84, #6A4BFF); animation: spin 2.2s linear infinite;
+         -webkit-mask: radial-gradient(circle, transparent 52%, #000 54%); mask: radial-gradient(circle, transparent 52%, #000 54%); filter: drop-shadow(0 0 18px rgba(163,61,242,.6)); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .steps { display: flex; flex-direction: column; gap: 4px; }
+  .step { display: flex; gap: 14px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; border: 1px solid transparent; }
+  .step.now { background: var(--s1); border-color: var(--b1); }
+  .si { width: 22px; height: 22px; border-radius: 50%; flex: none; display: grid; place-items: center; margin-top: 1px; }
+  .si.done { background: var(--ok); color: #06281A; } .si.next { border: 1.5px solid var(--b3); }
+  .si.now { border: 2px solid var(--acc); border-top-color: transparent; animation: spin .9s linear infinite; }
+  .step b { display: block; font-weight: 600; } .step small { color: var(--t3); font-size: 12.5px; }
+  .step.next b { color: var(--t3); }
+  .prog { height: 4px; border-radius: 4px; background: var(--s3); overflow: hidden; margin-top: 10px; width: 280px; max-width: 100%; }
+  .prog > div { height: 100%; background: var(--grad); border-radius: 4px; transition: width .5s var(--ease); }
+
+  /* ---------- document ---------- */
+  .docwrap { flex: 1; overflow-y: auto; }
+  .paper { max-width: 820px; margin: 0 auto; padding: 44px 40px 80px; }
+  .paper h1.title { margin: 8px 0 14px; font-size: 34px; font-weight: 680; letter-spacing: -.035em; line-height: 1.15; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; color: var(--t2); background: var(--s1); border: 1px solid var(--b1); }
+  .toolbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+             margin: 26px -12px 8px; padding: 10px 12px; background: rgba(9,9,12,.72); backdrop-filter: blur(14px); border-radius: 14px; }
+  .seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--s1); border: 1px solid var(--b1); }
+  .seg button { height: 28px; padding: 0 14px; border-radius: 7px; border: 0; background: none; cursor: pointer; font-size: 13px; font-weight: 550; color: var(--t3); transition: all .15s; }
+  .seg button[aria-pressed="true"] { background: var(--s3); color: var(--t1); box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+  .seg button:disabled { opacity: .4; cursor: default; }
+  .doc { line-height: 1.7; color: var(--t2); font-size: 15px; padding-top: 8px; }
+  .doc h1 { display: none; }
+  .doc h2 { color: var(--t1); font-size: 18px; font-weight: 650; letter-spacing: -.02em; margin: 34px 0 10px; padding-top: 22px; border-top: 1px solid var(--b1); }
+  .doc h2:first-of-type { border-top: 0; padding-top: 0; margin-top: 16px; }
+  .doc h3 { color: var(--t1); font-size: 15px; margin: 18px 0 6px; }
+  .doc > p:first-child { font-size: 13px; color: var(--t3); }
+  .doc p { margin: 0 0 10px; }
+  .doc ul { margin: 0; padding-left: 0; list-style: none; }
+  .doc li { position: relative; padding-left: 20px; margin: 6px 0; }
+  .doc li::before { content: ""; position: absolute; left: 4px; top: .72em; width: 6px; height: 6px; border-radius: 50%; background: var(--acc); opacity: .8; }
+  .doc ul ul li::before { background: transparent; border: 1.5px solid var(--t3); width: 5px; height: 5px; }
+  .doc strong { color: var(--t1); font-weight: 600; }
+  .doc table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; border: 1px solid var(--b1); border-radius: 12px; overflow: hidden; margin: 4px 0 8px; }
+  .doc th { text-align: left; font-weight: 600; color: var(--t1); background: var(--s2); font-size: 12.5px; }
+  .doc th, .doc td { padding: 10px 14px; border-top: 1px solid var(--b1); vertical-align: top; }
+  .doc tr:first-child th { border-top: 0; }
+  .doc tbody tr:hover td { background: var(--s1); }
+  .doc code { background: var(--s2); border: 1px solid var(--b1); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+  .tview { display: flex; flex-direction: column; gap: 18px; padding-top: 16px; }
+  textarea.mdedit { width: 100%; min-height: 62vh; margin-top: 12px; border-radius: 14px; border: 1px solid var(--b2); background: rgba(255,255,255,.025); color: var(--t1);
+                    padding: 22px 24px; font: 13px/1.7 "Ubuntu Mono", ui-monospace, monospace; resize: vertical; }
+  textarea.mdedit:focus { outline: none; border-color: rgba(164,151,255,.6); }
+  .regen { margin: 10px 0 18px; padding: 20px; display: flex; flex-direction: column; gap: 16px; animation: fade .25s var(--ease); }
+
+  /* ---------- settings ---------- */
+  .set { max-width: 900px; margin: 0 auto; padding: 44px 40px 80px; }
+  .set h1 { margin: 0; font-size: 30px; font-weight: 650; letter-spacing: -.03em; }
+  .sect { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; padding: 30px 0; border-top: 1px solid var(--b1); }
+  .sect h2 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+  .sect .body { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .toggle { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 14px 16px; }
+  .toggle + .toggle { border-top: 1px solid var(--b1); }
+  .toggle b { display: block; font-weight: 550; margin-bottom: 2px; }
+  .switch { position: relative; width: 38px; height: 22px; flex: none; }
+  .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+  .switch span { position: absolute; inset: 0; border-radius: 11px; background: var(--s3); border: 1px solid var(--b2); transition: all .2s; }
+  .switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #D4D4DC; transition: all .2s var(--ease); }
+  .switch input:checked + span { background: var(--acc2); border-color: transparent; }
+  .switch input:checked + span::after { transform: translateX(16px); background: #fff; }
+  .switch input:focus-visible + span { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .conn { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+  .conn + .conn { border-top: 1px solid var(--b1); }
+  .conn .tx { flex: 1; min-width: 0; } .conn .tx b { display: block; font-weight: 600; }
+  .conn .tx small { display: block; color: var(--t3); font-size: 12.5px; margin-top: 2px; overflow-wrap: anywhere; }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tile { flex-direction: row !important; align-items: flex-start; }
+  .tile { text-align: left; padding: 14px; border-radius: 12px; border: 1px dashed var(--b2); background: none; cursor: pointer; display: flex; flex-direction: column; gap: 10px; transition: all .15s; }
+  .tile:hover, .tile.on { border-style: solid; border-color: rgba(164,151,255,.55); background: var(--accbg); }
+  .tile b { font-size: 13px; font-weight: 600; } .tile small { color: var(--t3); font-size: 12px; line-height: 1.4; }
+  .form { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px 16px; align-items: center; }
+  .note { font-size: 13px; padding: 10px 12px; border-radius: 10px; white-space: pre-wrap; line-height: 1.5; }
+  .note.ok { background: var(--okbg); color: var(--ok); } .note.bad { background: var(--recbg); color: #FFC2CC; } .note.info { background: var(--accbg); color: #D6D0FF; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 12px); z-index: 20; padding: 10px 16px; border-radius: 12px; font-size: 13.5px;
+           background: rgba(30,30,38,.85); backdrop-filter: blur(14px); border: 1px solid var(--b2); box-shadow: 0 20px 40px -12px rgba(0,0,0,.6);
+           opacity: 0; transition: all .25s var(--ease); pointer-events: none; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  @media (max-width: 1050px) { .recwrap { grid-template-columns: 1fr; } .side-panel { border-left: 0; border-top: 1px solid var(--b1); min-height: 320px; }
+                               .sect { grid-template-columns: 1fr; gap: 14px; } .grid2 { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><span class="logo" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></svg></span>Gist</div>
+  <button class="newbtn" id="new"><span class="rdot"></span>New recording<span class="kbd">N</span></button>
+  <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search" aria-label="Search meetings"><span class="kbd">/</span></div>
+  <div id="list" aria-label="Meetings"></div>
+  <div class="foot"><button class="navbtn" id="gear">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Settings<span class="kbd">,</span></button></div>
+</aside>
+<div class="main">
+  <div class="topbar"><div class="crumb" id="crumb"></div><div id="top" class="actions"></div></div>
+  <div id="main"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const APP = 'Gist';
+const svg = (d, s = 16, w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I = {
+  mic: (s) => svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', s),
+  stop: '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor"/></svg>',
+  check: (s = 16, w = 2.4) => svg('<path d="M5 12l5 5L20 7"/>', s, w),
+  trash: svg('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', 15),
+  copy: svg('<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>', 15),
+  edit: svg('<path d="M4 20h4L19 9l-4-4L4 16v4z"/>', 15),
+  spark: svg('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>', 15),
+  cpu: svg('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>', 15),
+  cloud: svg('<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 10 4 4 0 0 1 18 18z"/>', 15),
+  key: svg('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>', 15),
+  shield: svg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', 13),
+  wave: svg('<path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/>', 13),
+  mute: svg('<path d="M3 3l18 18M9 9v2a3 3 0 0 0 5 2M15 9V6a3 3 0 0 0-6-1M5 11a7 7 0 0 0 11 5.7M19 11a7 7 0 0 1-.5 2.6M12 18v3"/>', 13),
+  chev: svg('<path d="M9 6l6 6-6 6"/>', 12),
+};
+const S = { engines: [], engine: null, notes: {}, liveAt: 0, rec: null, meetings: [], selected: null, tab: 'mom', detail: null,
+            viewKey: '', listKey: '', busy: false, lastTitle: '', q: '', settings: false, form: null, me: '' };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-MOM': '1' }, body: JSON.stringify(body) };
+  const r = await fetch(path, opt);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); }
+const clock = (s) => { s = Math.max(0, Math.round(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')) + ':' + String(x).padStart(2, '0'); };
+const durText = (s) => !s ? '' : s < 60 ? `${s}s` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)}h ${Math.round(s % 3600 / 60)}m`;
+const hm = (iso) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+function dayLabel(iso) {
+  if (!iso) return 'Earlier';
+  const d = new Date(iso), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
+  if (d.toDateString() === now.toDateString()) return 'Today';
+  if (d.toDateString() === y.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+}
+const STATUS = { recorded: ['Needs MOM', 'var(--warn)'], generating: ['Writing…', 'var(--acc)'], ready: ['Ready', 'var(--ok)'], failed: ['Failed', 'var(--rec)'] };
+const k = (n) => n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n || 0);
+const greeting = () => { const h = new Date().getHours(); return h < 5 ? 'Working late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
+
+// ---------- markdown ----------
+function inline(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>'); }
+function md(src) {
+  const out = []; const lines = src.replace(/\r/g, '').split('\n'); let i = 0; let depth = 0;
+  const close = (to = 0) => { while (depth > to) { out.push('</ul>'); depth--; } };
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^\s*\|/.test(l)) {
+      close();
+      const rows = []; while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+      const cells = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const body = rows.filter((r) => !/^\s*\|[\s:|-]+\|\s*$/.test(r));
+      out.push('<table><thead><tr>' + cells(body[0]).map((c) => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>'
+        + body.slice(1).map((r) => '<tr>' + cells(r).map((c) => `<td>${inline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table>');
+      continue;
+    }
+    const h = l.match(/^(#{1,3})\s+(.*)/), b = l.match(/^(\s*)[-*]\s+(.*)/);
+    if (h) { close(); out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); }
+    else if (b) { const d = Math.min(3, Math.floor(b[1].length / 2) + 1); while (depth < d) { out.push('<ul>'); depth++; } close(d); out.push(`<li>${inline(b[2])}</li>`); }
+    else if (l.trim()) { close(); out.push(`<p>${inline(l)}</p>`); }
+    else close();
+    i++;
+  }
+  close(); return out.join('');
+}
+function transcriptHtml(src) {
+  return src.split(/\n\s*\n/).map((blk) => {
+    const m = blk.match(/^\*\*\[([\d:]+)\]\s*(.+?):\*\*\s*([\s\S]*)$/);
+    if (!m) return '';
+    const other = m[2] === 'Others';
+    return `<div class="tl"><span class="av ${other ? 'other' : 'me'}" aria-hidden="true">${other ? '•••' : esc(m[2].slice(0, 1).toUpperCase())}</span>
+      <div style="min-width:0"><div class="who">${esc(m[2])}<time>${esc(m[1])}</time></div><div class="tx">${esc(m[3])}</div></div></div>`;
+  }).join('');
+}
+
+// ---------- model picker ----------
+function modelKind(e) {
+  if (e.id.startsWith('ollama:')) return ['local', I.cpu, 'Free · on this computer'];
+  if (e.kind === 'claude_plan') return ['claude', I.spark, 'Your Claude plan'];
+  if (e.kind === 'anthropic') return ['key', I.key, 'Anthropic API'];
+  if (e.kind === 'ollama') return ['local', I.cpu, e.group];
+  return ['cloud', I.cloud, e.group];
+}
+function grouped() {
+  const groups = [];
+  for (const e of S.engines) { let g = groups.find((x) => x.name === e.group); if (!g) groups.push(g = { name: e.group, items: [] }); g.items.push(e); }
+  return groups;
+}
+function modelPicker(name) {
+  if (!S.engines.length) return '<div class="note bad">No models found. Add a connector in Settings, or start Ollama.</div>';
+  const sel = S.engines.some((e) => e.id === S.engine) ? S.engine : S.engines[0].id;
+  return `<div class="models" role="radiogroup" aria-label="Model">` + grouped().map((g, gi) => `<div class="mgroup"><span class="eyebrow">${esc(g.name)}</span><div class="mgrid">`
+    + g.items.map((e, i) => { const [cls, ic, sub] = modelKind(e); const id = `${name}_${gi}_${i}`;
+      return `<div class="mopt"><input type="radio" name="${name}" id="${id}" value="${esc(e.id)}" ${e.id === sel ? 'checked' : ''}>
+        <label for="${id}"><span class="mic ${cls}">${ic}</span><span style="min-width:0"><div class="nm">${esc(e.kind === 'claude_plan' ? 'Claude ' + e.model[0].toUpperCase() + e.model.slice(1) : (e.model || e.label))}</div><div class="sb">${esc(sub)}</div></span></label></div>`; }).join('')
+    + '</div></div>').join('') + '</div>';
+}
+const picked = (name) => document.querySelector(`input[name="${name}"]:checked`)?.value || '';
+function engineSelect(id) {
+  return `<select class="in" id="${id}">${grouped().map((g) => `<optgroup label="${esc(g.name)}">` + g.items.map((e) =>
+    `<option value="${esc(e.id)}" ${e.id === S.engine ? 'selected' : ''}>${esc(e.label)}</option>`).join('') + '</optgroup>').join('')}</select>`;
+}
+function engineLabel(id) { const e = S.engines.find((x) => x.id === id); return e ? e.label : 'the selected model'; }
+async function loadEngines() { try { const r = await api('/api/engines'); S.engines = r.engines; S.engine = r.default; } catch {} }
+
+// ---------- notes ----------
+function notesBox(id, mid, rows) {
+  return `<textarea class="in" id="${id}" rows="${rows || 4}" placeholder="Anything the MOM must include or correct, e.g. “Lorem owns the follow-up, due Friday”">${esc(S.notes[mid] ?? '')}</textarea>`;
+}
+function wireNotes(id, mid) {
+  const t = $(id); if (!t) return; let h;
+  const save = () => api('/api/notes', { id: mid, text: t.value }).catch((e) => toast('Notes not saved: ' + e.message));
+  t.addEventListener('input', () => { S.notes[mid] = t.value; clearTimeout(h); h = setTimeout(save, 800); });
+  t.addEventListener('blur', () => { clearTimeout(h); save(); });
+}
+async function loadNotes(mid, boxId) {
+  if (S.notes[mid] !== undefined) return;
+  try { const d = await api('/api/meetings/' + mid); S.notes[mid] = d.notes || ''; if ($(boxId) && !$(boxId).value) $(boxId).value = S.notes[mid]; } catch {}
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+  document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok;
+}
+
+// ---------- settings ----------
+const TYPE_INFO = {
+  claude_plan: { short: 'Claude', sub: 'Your Claude plan', desc: 'Uses the Claude Code login on this computer. No API key.', cls: 'claude', ic: I.spark },
+  openai: { short: 'OpenAI-compatible', sub: 'Endpoint', desc: 'LM Studio, llama.cpp, vLLM, OpenAI, Groq, OpenRouter, Azure', cls: 'cloud', ic: I.cloud },
+  ollama: { short: 'Ollama server', sub: 'Remote Ollama', desc: 'Another machine running Ollama', cls: 'local', ic: I.cpu },
+  anthropic: { short: 'Anthropic API', sub: 'API key', desc: 'Claude billed per token to an API key', cls: 'key', ic: I.key },
+};
+const DEFAULT_URL = { openai: 'http://127.0.0.1:1234/v1', ollama: 'http://192.168.1.20:11434', anthropic: '', claude_plan: '' };
+const URL_HINT = { openai: 'LM Studio http://127.0.0.1:1234/v1 · llama.cpp http://127.0.0.1:8080/v1 · OpenAI https://api.openai.com/v1 · Groq https://api.groq.com/openai/v1 · OpenRouter https://openrouter.ai/api/v1',
+  ollama: 'e.g. http://192.168.1.20:11434', anthropic: 'Leave empty for the Anthropic API' };
+const LANGS = [['', 'Detect automatically'], ['en', 'English'], ['de', 'German'], ['fr', 'French'], ['es', 'Spanish'], ['it', 'Italian'], ['nl', 'Dutch'], ['el', 'Greek'], ['pt', 'Portuguese'], ['ar', 'Arabic'], ['hi', 'Hindi']];
+const WHISPER = [['tiny', 'Tiny: fastest'], ['base', 'Base'], ['small', 'Small: balanced (recommended)'], ['medium', 'Medium: more accurate'], ['large-v3', 'Large v3: most accurate, slow'], ['turbo', 'Turbo: accurate, faster than large']];
+const tIcon = (t) => { const i = TYPE_INFO[t] || TYPE_INFO.openai; return `<span class="mic ${i.cls}" style="width:34px;height:34px;border-radius:10px">${i.ic}</span>`; };
+const sw = (id, on, title, sub) => `<div class="toggle"><div><b>${title}</b><span class="hint">${sub}</span></div>
+  <label class="switch"><input type="checkbox" id="${id}" ${on ? 'checked' : ''} aria-label="${esc(title)}"><span></span></label></div>`;
+
+async function renderSettings() {
+  let g, data;
+  try { [g, data] = await Promise.all([api('/api/settings'), api('/api/providers'), loadEngines()]); }
+  catch (e) { $('main').innerHTML = `<div class="center"><div class="err">${esc(e.message)}</div></div>`; return; }
+  const local = S.engines.filter((e) => e.id.startsWith('ollama:'));
+  const f = S.form;
+  const conns = `<div class="conn">${tIcon('ollama')}<div class="tx"><b>This computer · Ollama</b>
+      <small>${local.length ? local.map((e) => esc(e.model)).join(' · ') : 'Ollama is not running, or has no models'}</small></div>
+      <span class="pill ${local.length ? 'ok' : ''}">${local.length ? 'Detected' : 'Not found'}</span></div>`
+    + data.providers.map((p) => `<div class="conn">${tIcon(p.type)}<div class="tx"><b>${esc(p.name)}</b>
+      <small>${esc(TYPE_INFO[p.type]?.sub || p.type)} · ${esc(p.model || (p.type === 'claude_plan' ? 'Sonnet, Opus, Haiku' : 'all models'))}${p.base_url ? ' · ' + esc(p.base_url) : ''}${['openai', 'anthropic'].includes(p.type) ? (p.has_key ? ' · key saved' : ' · no key') : ''}</small></div>
+      <span class="actions"><button class="btn sm" data-edit="${esc(p.id)}">Edit</button><button class="btn sm danger" data-remove="${esc(p.id)}">Remove</button></span></div>`).join('');
+  const tiles = Object.entries(TYPE_INFO).map(([t, i]) => `<button class="tile ${f && !f.id && f.type === t ? 'on' : ''}" data-add="${t}">${tIcon(t)}<span><b>${i.short}</b><br><small>${i.desc}</small></span></button>`).join('');
+  let form = '';
+  if (f) {
+    const t = f.type;
+    const model = t === 'claude_plan'
+      ? `<select class="in" id="pmodel"><option value="">All: Sonnet, Opus and Haiku</option>${['sonnet', 'opus', 'haiku'].map((m) => `<option value="${m}" ${f.model === m ? 'selected' : ''}>Only ${m[0].toUpperCase() + m.slice(1)}</option>`).join('')}</select>`
+      : `<input class="in" id="pmodel" value="${esc(f.model ?? (t === 'anthropic' ? 'claude-opus-5-5' : ''))}" placeholder="${t === 'ollama' ? 'empty = offer all its models' : 'model name as the service spells it'}">`;
+    form = `<div class="card" id="pform" style="padding:20px;display:flex;flex-direction:column;gap:16px;animation:fade .25s var(--ease)">
+      <div style="display:flex;align-items:center;gap:12px">${tIcon(t)}<b style="font-size:15px">${f.id ? 'Edit ' + esc(f.name) : 'Connect ' + TYPE_INFO[t].short}</b></div>
+      ${t === 'claude_plan' ? '<div class="note info">Runs Claude Code on this computer with your sign-in. MOMs count toward your plan’s usage limits; nothing is billed per token. Only the transcript and your notes are sent.</div>' : ''}
+      <div class="form">
+        <label class="l" for="pname" style="margin:0">Name</label><input class="in" id="pname" value="${esc(f.name ?? (t === 'claude_plan' ? 'Claude' : ''))}" placeholder="e.g. LM Studio, OpenAI">
+        ${t === 'claude_plan' ? '' : `<label class="l" for="purl" style="margin:0">Base URL</label><div><input class="in" id="purl" value="${esc(f.base_url || '')}" placeholder="${esc(DEFAULT_URL[t])}"><div class="hint" style="margin-top:6px">${esc(URL_HINT[t])}</div></div>`}
+        <label class="l" for="pmodel" style="margin:0">Model</label>${model}
+        ${['openai', 'anthropic'].includes(t) ? `<label class="l" for="pkey" style="margin:0">API key</label><input class="in" id="pkey" type="password" autocomplete="off" placeholder="${f.has_key ? 'saved; leave empty to keep it' : t === 'openai' ? 'not needed for local servers' : 'sk-ant-…'}">` : ''}
+      </div>
+      <div class="actions" style="justify-content:flex-end"><button class="btn" id="pcancel">Cancel</button><button class="btn" id="ptest">Test</button><button class="btn pri" id="psave">${f.id ? 'Save' : 'Connect'}</button></div>
+      <div id="pmsg"></div></div>`;
+  }
+  $('main').innerHTML = `<div class="scroll"><div class="set fade">
+    <h1>Settings</h1><p class="hint" style="font-size:14px;margin:8px 0 18px">These apply to every meeting. You still choose the model each time you generate.</p>
+    <section class="sect"><div><h2>Profile & language</h2><p class="hint">How you appear in transcripts, and what the speech model listens for.</p></div><div class="body">
+      <div class="grid2">
+        <div><label class="l" for="g_name">Your name</label><input class="in" id="g_name" value="${esc(g.my_name)}"></div>
+        <div><label class="l" for="g_lang">Meeting language</label><select class="in" id="g_lang">${LANGS.map(([v, l]) => `<option value="${v}" ${(g.language || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      </div>
+      <div><label class="l" for="g_whisper">Speech recognition</label><select class="in" id="g_whisper">${WHISPER.map(([v, l]) => `<option value="${v}" ${g.whisper_model === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div><label class="l" for="g_vocab">Names & terms</label><textarea class="in" id="g_vocab" rows="3">${esc((g.vocabulary || []).join(', '))}</textarea>
+        <div class="hint" style="margin-top:6px">Comma-separated. Improves spelling of people, customers and products. Not sent to local models.</div></div>
+      <div><label class="l">Meetings folder</label><input class="in" value="${esc(g.notes_dir)}" readonly aria-label="Meetings folder"></div>
+    </div></section>
+    <section class="sect"><div><h2>Recording</h2><p class="hint">What happens during and after a call.</p></div><div class="body"><div class="card">
+      ${sw('g_live', g.live_transcript, 'Live transcript', 'Follow along while recording. Uses some CPU.')}
+      ${sw('g_auto', g.auto_record, 'Auto-record Teams calls', 'Start when a call app opens the mic; stop when the call ends.')}
+      ${sw('g_autogen', g.auto_generate, 'Auto-generate the MOM', 'For auto-recorded calls, use the default model as soon as the call ends.')}
+      ${sw('g_keep', g.keep_audio, 'Keep audio files', 'Off: audio is deleted once the transcript exists.')}
+      ${sw('g_notify', g.notify, 'Notifications', 'When recording starts and when a MOM is ready.')}
+    </div></div></section>
+    <section class="sect"><div><h2>Models & connectors</h2><p class="hint">Where MOMs get written. Cloud models receive the transcript and your notes, never audio.</p></div><div class="body">
+      <div><label class="l" for="defeng">Default model</label>${engineSelect('defeng')}</div>
+      <div class="card">${conns}</div>
+      <div><label class="l">Add a connector</label><div class="tiles">${tiles}</div></div>
+      ${form}
+      <p class="hint">API keys are stored only on this computer (~/.config/meeting-mom/secrets.json, readable only by you) and are never shown again.</p>
+    </div></section>
+  </div></div>`;
+
+  const saveG = (patch) => guard(async () => { const r = await api('/api/settings', patch); S.me = r.my_name; toast('Saved'); });
+  $('g_name').onchange = () => saveG({ my_name: $('g_name').value });
+  $('g_lang').onchange = () => saveG({ language: $('g_lang').value || null });
+  $('g_whisper').onchange = () => saveG({ whisper_model: $('g_whisper').value });
+  $('g_vocab').onchange = () => saveG({ vocabulary: $('g_vocab').value });
+  for (const [id, key] of [['g_live', 'live_transcript'], ['g_auto', 'auto_record'], ['g_autogen', 'auto_generate'], ['g_keep', 'keep_audio'], ['g_notify', 'notify']])
+    $(id).onchange = () => saveG({ [key]: $(id).checked });
+  $('defeng').onchange = () => guard(async () => { await api('/api/default-engine', { engine: $('defeng').value }); S.engine = $('defeng').value; toast('Default model saved'); });
+  const reopen = () => renderSettings().then(() => $('pform')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  for (const b of document.querySelectorAll('[data-add]')) b.onclick = () => { S.form = { type: b.dataset.add }; reopen(); };
+  for (const b of document.querySelectorAll('[data-edit]')) b.onclick = () => { S.form = { ...data.providers.find((p) => p.id === b.dataset.edit) }; reopen(); };
+  for (const b of document.querySelectorAll('[data-remove]')) b.onclick = () => guard(async () => { await api('/api/providers/delete', { id: b.dataset.remove }); toast('Connector removed'); S.form = null; await renderSettings(); });
+  if (!f) return;
+  const read = () => ({ id: f.id, type: f.type, name: $('pname').value, base_url: $('purl') ? ($('purl').value || DEFAULT_URL[f.type]) : '',
+    model: $('pmodel').value, api_key: $('pkey') ? $('pkey').value : '' });
+  const msg = (ok, text) => { $('pmsg').innerHTML = `<div class="note ${ok ? 'ok' : 'bad'}">${esc(text)}</div>`; };
+  $('ptest').onclick = async () => { $('ptest').disabled = true; $('pmsg').innerHTML = '<div class="note info">Testing…</div>';
+    try { const r = await api('/api/providers/test', read()); msg(r.ok, r.message); } catch (e) { msg(false, e.message); } finally { if ($('ptest')) $('ptest').disabled = false; } };
+  $('psave').onclick = async () => { try { await api('/api/providers/save', read()); S.form = null; toast('Connector saved'); await renderSettings(); } catch (e) { msg(false, e.message); } };
+  $('pcancel').onclick = () => { S.form = null; renderSettings(); };
+}
+
+// ---------- views ----------
+function currentView() {
+  if (S.settings) return { key: 'settings', name: 'settings' };
+  if (S.rec) return { key: 'recording:' + S.rec.id, name: 'recording' };
+  const m = S.selected && S.meetings.find((x) => x.id === S.selected);
+  if (!m) return { key: 'start', name: 'start' };
+  return { key: `${m.status}:${m.id}`, name: m.status, m };
+}
+
+function renderTop(v) {
+  const key = v.key + '|' + (S.rec ? S.rec.id : '');
+  if ($('top')._key === key) return;
+  $('top')._key = key;
+  const title = v.name === 'settings' ? 'Settings' : v.name === 'start' ? 'New recording' : v.name === 'recording' ? S.rec.title : (v.m?.title || '');
+  $('crumb').innerHTML = `<span>${APP}</span>${I.chev}<b>${esc(title)}</b>`;
+  let html = '';
+  if (S.rec) html = `<span class="pill rec"><span class="live-dot"></span><span id="tclock">${clock(S.rec.elapsed)}</span></span><button class="btn recb" id="stop">${I.stop}Stop recording</button>`;
+  else if (v.name === 'recorded') html = '<span class="pill ok">Recording saved</span>';
+  else if (v.name === 'generating') html = '<span class="pill acc">Writing MOM…</span>';
+  else if (v.name !== 'start') html = `<button class="btn" id="tostart"><span class="rdot"></span>Record</button>`;
+  $('top').innerHTML = html;
+  if ($('stop')) $('stop').onclick = stop;
+  if ($('tostart')) $('tostart').onclick = () => select(null);
+}
+
+function stopWave() { clearInterval(S.waveTimer); S.waveTimer = null; }
+function startWave() {
+  stopWave();
+  const N = 64; const top = $('wtop'), bot = $('wbot'); if (!top) return;
+  top.innerHTML = bot.innerHTML = '<i></i>'.repeat(N);
+  const tb = [...top.children], bb = [...bot.children];
+  const mh = Array(N).fill(0), ch = Array(N).fill(0);
+  S.waveTimer = setInterval(() => {
+    if (!$('wtop')) return stopWave();
+    const lm = S.rec?.mic || 0, lc = S.rec?.call || 0;
+    mh.shift(); mh.push(Math.min(1, lm * (0.55 + Math.random() * 0.45)));
+    ch.shift(); ch.push(Math.min(1, lc * (0.55 + Math.random() * 0.45)));
+    for (let i = 0; i < N; i++) { tb[i].style.height = Math.max(3, mh[i] * 100) + '%'; bb[i].style.height = Math.max(3, ch[i] * 100) + '%'; }
+  }, 110);
+}
+
+function renderMain(v) {
+  const main = $('main');
+  if (v.name !== 'recording') stopWave();
+  $('gear').classList.toggle('on', v.name === 'settings');
+  if (v.name === 'settings') { renderSettings(); return; }
+  if (v.name === 'start') {
+    const done = S.meetings.filter((m) => m.status !== 'recording');
+    const hours = done.reduce((a, m) => a + (m.duration || 0), 0) / 3600;
+    const recent = done.slice(0, 4).map((m) => { const [st, col] = STATUS[m.status] || ['', 'var(--t3)'];
+      return `<button class="rcard" data-open="${esc(m.id)}"><span class="meta"><span class="sdot" style="background:${col}"></span>${esc(st)} · ${esc(dayLabel(m.started))}</span>
+        <b>${esc(m.title)}</b><span class="meta">${m.started ? hm(m.started) : ''}${m.duration ? ' · ' + durText(m.duration) : ''}</span></button>`; }).join('');
+    main.innerHTML = `<div class="scroll"><div class="home fade">
+      <span class="eyebrow" id="greet">${greeting()}${S.me ? ', ' + esc(S.me) : ''}</span>
+      <h1>What are we <span class="grad-text">meeting</span> about?</h1>
+      <p class="sub">Press record when the call starts. Gist writes the minutes when it ends.</p>
+      <div class="titlebox"><input id="title" type="text" maxlength="120" placeholder="Meeting title (optional)" value="${esc(S.lastTitle)}" aria-label="Meeting title"></div>
+      <button class="recbig" id="startbtn" aria-label="Start recording">${I.mic(30)}</button>
+      <div class="reclabel">Start recording <span class="hint">or press Enter</span></div>
+      <div class="feats"><span class="feat">${I.wave}Mic + call audio</span><span class="feat">${I.mute}Muting is fine</span><span class="feat">${I.shield}Audio stays on this computer</span></div>
+      ${recent ? `<div class="recent"><div class="recent-h"><span class="eyebrow">Recent</span>
+        <span class="stats"><span><b>${done.length}</b>meetings</span><span><b>${hours.toFixed(1)}</b>hours recorded</span></span></div><div class="rgrid">${recent}</div></div>` : ''}
+    </div></div>`;
+    const t = $('title'); t.focus();
+    t.addEventListener('input', () => { S.lastTitle = t.value; });
+    t.addEventListener('keydown', (e) => { if (e.key === 'Enter') start(); });
+    $('startbtn').onclick = start;
+    for (const b of main.querySelectorAll('[data-open]')) b.onclick = () => select(b.dataset.open);
+  } else if (v.name === 'recording') {
+    const rid = S.rec.id;
+    main.innerHTML = `<div class="recwrap fade">
+      <div class="stage">
+        <div><span class="pill rec"><span class="live-dot"></span>Recording</span><h1>${esc(S.rec.title)}</h1></div>
+        <div class="timer" id="bigclock">${clock(S.rec.elapsed)}</div>
+        <div><div class="wave" aria-hidden="true"><div class="wrow top" id="wtop"></div><div class="wrow bot" id="wbot"></div></div>
+          <div class="legend"><span><i style="background:var(--me)"></i>Your mic</span><span><i style="background:var(--other)"></i>Call audio</span><span style="margin-left:auto">Muting yourself in Teams is fine</span></div></div>
+        <div><label class="l" for="recnotes" style="display:flex;justify-content:space-between">Notes for the MOM<span class="hint" style="font-weight:400">saved automatically</span></label>${notesBox('recnotes', rid, 4)}</div>
+      </div>
+      <div class="side-panel"><div class="ph">Live transcript <small>refreshes every ~15 s</small></div>
+        <div class="live" id="live"><div class="listening"><span class="dots"><i></i><i></i><i></i></span>Listening. The first lines appear in about 20 seconds.</div></div></div>
+    </div>`;
+    wireNotes('recnotes', rid);
+    S.liveAt = 0; startWave();
+  } else if (v.name === 'recorded') {
+    const m = v.m;
+    main.innerHTML = `<div class="scroll"><div class="flow fade">
+      <span class="okmark">${I.check(22)}</span>
+      <div><span class="eyebrow">Recording saved${m.duration ? ' · ' + durText(m.duration) : ''}</span><h1 style="margin-top:8px">${esc(m.title)}</h1></div>
+      <div><label class="l" for="stopnotes">Notes for the MOM <span class="hint" style="font-weight:400">(optional)</span></label>${notesBox('stopnotes', m.id, 3)}</div>
+      <div><label class="l">Write it with</label>${modelPicker('eng')}</div>
+      <button class="btn pri lg full" id="gen">${I.spark}Generate MOM</button>
+      <button class="btn danger full" id="discard">Discard recording</button></div></div>`;
+    wireNotes('stopnotes', m.id); loadNotes(m.id, 'stopnotes');
+    $('gen').onclick = () => generate(m.id, picked('eng'));
+    $('discard').onclick = () => discard(m.id);
+  } else if (v.name === 'generating') {
+    main.innerHTML = `<div class="scroll"><div class="flow fade" style="align-items:center;text-align:center;padding-top:10vh">
+      <div class="orb" aria-hidden="true"></div>
+      <div><span class="eyebrow">Writing the minutes</span><h1 style="margin-top:8px">${esc(v.m.title)}</h1></div>
+      <div class="steps" id="steps" style="width:100%;max-width:460px;text-align:left"></div>
+      <p class="hint">You can close this window. You’ll get a notification when it’s ready.</p></div></div>`;
+  } else if (v.name === 'failed') {
+    const m = v.m;
+    main.innerHTML = `<div class="scroll"><div class="flow fade">
+      <div><span class="eyebrow" style="color:var(--rec)">Couldn’t write the MOM</span><h1 style="margin-top:8px">${esc(m.title)}</h1></div>
+      <div class="err">${esc(m.error || 'Unknown error')}</div>
+      <div><label class="l">Try with</label>${modelPicker('eng')}</div>
+      <button class="btn pri lg full" id="gen">${I.spark}Try again</button>
+      <button class="btn danger full" id="discard">Delete this meeting</button></div></div>`;
+    $('gen').onclick = () => generate(m.id, picked('eng'));
+    $('discard').onclick = () => discard(m.id, true);
+  } else if (v.name === 'ready') {
+    main.innerHTML = '<div class="center"><div class="orb" style="width:36px;height:36px"></div></div>';
+    loadDetail(v.m.id);
+  }
+}
+
+function renderDoc() {
+  const d = S.detail; if (!d) return;
+  if (S.notes[d.id] === undefined) S.notes[d.id] = d.notes || '';
+  const u = d.mom_by && d.mom_by.usage;
+  const chips = [
+    d.duration ? [I.wave, durText(d.duration)] : null,
+    d.mom_by ? [I.spark, d.mom_by.label] : null,
+    u ? [null, `${k(u.input)} in · ${k(u.output)} out tokens${u.plan ? ' · plan' : ''}${u.seconds ? ' · ' + u.seconds + 's' : ''}`] : null,
+  ].filter(Boolean).map(([ic, c]) => `<span class="chip">${ic || ''}${esc(c)}</span>`).join('');
+  const showT = S.tab === 'transcript', editing = S.tab === 'edit';
+  const right = editing
+    ? `<button class="btn" id="cancel">Cancel</button><button class="btn pri" id="save">Save changes</button>`
+    : `<button class="btn" id="copy">${I.copy}Copy</button>
+       ${showT ? '' : `<button class="btn" id="edit">${I.edit}Edit</button>`}
+       <button class="btn" id="regen" aria-expanded="${S.regenOpen ? 'true' : 'false'}">${I.spark}Regenerate</button>
+       ${S.confirmDel === d.id ? `<button class="btn recb" id="delyes">Delete</button><button class="btn" id="delno">Keep</button>`
+         : `<button class="btn icon danger" id="del" aria-label="Delete meeting" title="Delete meeting">${I.trash}</button>`}`;
+  const regen = S.regenOpen && !editing ? `<div class="card regen">
+      <div><label class="l" for="regnotes">Notes for the MOM</label>${notesBox('regnotes', d.id, 3)}</div>
+      <div><label class="l">Write it with</label>${modelPicker('reng')}</div>
+      <div class="actions" style="justify-content:space-between"><span class="hint">Replaces the current MOM, including your edits.</span><button class="btn pri" id="regengo">${I.spark}Regenerate MOM</button></div></div>` : '';
+  const sc = $('main').querySelector('.docwrap')?.scrollTop || 0;
+  $('main').innerHTML = `<div class="docwrap"><div class="paper ${S._docFade === d.id ? '' : 'fade'}">
+      <span class="eyebrow">${d.started ? esc(dayLabel(d.started)) + ' · ' + hm(d.started) : 'Meeting'}</span>
+      <h1 class="title">${esc(d.title)}</h1>
+      <div class="chips">${chips}</div>
+      <div class="toolbar">${editing ? '<span class="eyebrow">Editing · Markdown</span>' : `<div class="seg" role="group" aria-label="View"><button id="vmom" aria-pressed="${!showT}">Minutes</button><button id="vtr" aria-pressed="${showT}" ${d.has_transcript ? '' : 'disabled'}>Transcript</button></div>`}
+        <div class="actions">${right}</div></div>
+      ${regen}
+      ${editing ? `<textarea class="mdedit" id="mdedit" aria-label="Edit the MOM (Markdown)">${esc(d.mom || '')}</textarea>`
+        : showT ? `<div class="tview">${transcriptHtml(d.transcript || '') || '<p class="empty">No transcript.</p>'}</div>` : `<div class="doc">${md(d.mom || '')}</div>`}
+    </div></div>`;
+  S._docFade = d.id;
+  $('main').querySelector('.docwrap').scrollTop = sc;
+  if (editing) {
+    $('mdedit').focus();
+    $('save').onclick = () => guard(async () => { const text = $('mdedit').value; await api('/api/mom', { id: d.id, text }); d.mom = text; S.tab = 'mom'; toast('MOM saved'); renderDoc(); });
+    $('cancel').onclick = () => { S.tab = 'mom'; renderDoc(); };
+    return;
+  }
+  $('vmom').onclick = () => { S.tab = 'mom'; renderDoc(); };
+  $('vtr').onclick = () => { S.tab = 'transcript'; renderDoc(); };
+  $('copy').onclick = async () => toast(await copyText(showT ? (d.transcript || '') : (d.mom || '')) ? (showT ? 'Transcript copied' : 'MOM copied') : 'Copy failed');
+  if ($('edit')) $('edit').onclick = () => { S.tab = 'edit'; S.regenOpen = false; renderDoc(); };
+  $('regen').onclick = () => { S.regenOpen = !S.regenOpen; renderDoc(); };
+  if ($('regengo')) { wireNotes('regnotes', d.id); $('regengo').onclick = () => { S.regenOpen = false; generate(d.id, picked('reng')); }; }
+  if ($('del')) $('del').onclick = () => { S.confirmDel = d.id; renderDoc(); renderList(); };
+  if ($('delno')) $('delno').onclick = () => { S.confirmDel = null; renderDoc(); renderList(); };
+  if ($('delyes')) $('delyes').onclick = () => deleteMeeting(d.id);
+}
+
+async function loadDetail(id) {
+  try { S.detail = await api('/api/meetings/' + id); if (S.selected === id && !S.settings) renderDoc(); }
+  catch (e) { $('main').innerHTML = `<div class="center"><div class="err">${esc(e.message)}</div></div>`; }
+}
+
+function renderList() {
+  const q = S.q.trim().toLowerCase();
+  const items = S.meetings.filter((m) => m.status !== 'recording' && (!q || (m.title || '').toLowerCase().includes(q)));
+  const key = JSON.stringify([items.map((m) => [m.id, m.status, m.title]), S.selected, S.confirmDel, S.settings, q]);
+  if (key === S.listKey) return;
+  S.listKey = key;
+  let lastDay = null, html = '';
+  for (const m of items) {
+    const day = dayLabel(m.started);
+    if (day !== lastDay) { html += `<div class="day">${esc(day)}</div>`; lastDay = day; }
+    const [st, col] = STATUS[m.status] || ['', 'var(--t3)'];
+    html += S.confirmDel === m.id
+      ? `<div class="confirm"><span>Delete “${esc(m.title)}” with its MOM and transcript?</span><span class="actions">
+          <button class="btn sm recb" data-del="${esc(m.id)}">Delete</button><button class="btn sm" data-cancel="1">Keep</button></span></div>`
+      : `<div class="row"><button class="item ${m.id === S.selected && !S.settings ? 'sel' : ''}" data-id="${esc(m.id)}">
+          <div class="t">${esc(m.title)}</div>
+          <div class="meta"><span class="sdot" style="background:${col}"></span>${esc(st)}${m.started ? ' · ' + hm(m.started) : ''}${m.duration ? ' · ' + durText(m.duration) : ''}</div></button>
+          ${m.status === 'generating' ? '' : `<button class="trash" data-ask="${esc(m.id)}" aria-label="Delete ${esc(m.title)}" title="Delete">${I.trash}</button>`}</div>`;
+  }
+  $('list').innerHTML = html || `<div class="empty">${q ? 'No meetings match.' : 'Your meetings will appear here.'}</div>`;
+  for (const b of $('list').querySelectorAll('.item')) b.onclick = () => select(b.dataset.id);
+  for (const b of $('list').querySelectorAll('[data-ask]')) b.onclick = (e) => { e.stopPropagation(); S.confirmDel = b.dataset.ask; renderList(); };
+  for (const b of $('list').querySelectorAll('[data-cancel]')) b.onclick = () => { S.confirmDel = null; renderList(); };
+  for (const b of $('list').querySelectorAll('[data-del]')) b.onclick = () => deleteMeeting(b.dataset.del);
+}
+
+function updateLive(v) {
+  if (S.rec) {
+    const c = clock(S.rec.elapsed);
+    if ($('tclock')) $('tclock').textContent = c;
+    if ($('bigclock')) $('bigclock').textContent = c;
+    if ($('live') && Date.now() - S.liveAt > 4000) {
+      S.liveAt = Date.now();
+      api('/api/meetings/' + S.rec.id).then((d) => {
+        const box = $('live'); if (!box || !d.transcript) return;
+        const html = transcriptHtml(d.transcript); if (!html) return;
+        const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+        if (box._html !== html) { box._html = html; box.innerHTML = html; if (atBottom) box.scrollTop = box.scrollHeight; }
+      }).catch(() => {});
+    }
+  }
+  if (v.name === 'generating' && $('steps')) {
+    const m = v.m; const drafting = m.stage === 'drafting' || (!m.has_audio && m.has_transcript);
+    const pct = Math.round((m.progress || 0) * 100);
+    const eng = m.engine || S.pendingEngine || '';
+    const step = (state, title, sub, bar) => `<div class="step ${state}"><span class="si ${state}">${state === 'done' ? I.check(13, 3.2) : ''}</span><div style="flex:1"><b>${title}</b><small>${sub}</small>${bar !== undefined ? `<div class="prog"><div style="width:${bar}%"></div></div>` : ''}</div></div>`;
+    $('steps').innerHTML = step('done', 'Recording saved', m.duration ? durText(m.duration) : '')
+      + (m.stage === 'queued' && !drafting ? step('now', 'Transcribing on this computer', 'Loading the speech model…')
+        : step(drafting ? 'done' : 'now', 'Transcribing on this computer', drafting ? 'Done' : `${pct}%`, drafting ? undefined : pct))
+      + step(drafting ? 'now' : 'next', 'Writing with ' + esc(engineLabel(eng)), eng.startsWith('ollama') ? 'A few minutes on this computer' : 'Usually under a minute');
+  }
+}
+
+function render() {
+  const v = currentView();
+  renderTop(v);
+  if (v.key !== S.viewKey) {
+    S.viewKey = v.key;
+    if (v.name !== 'ready') { S.detail = null; S._docFade = null; }
+    renderMain(v);
+  }
+  updateLive(v);
+  renderList();
+}
+
+// ---------- actions ----------
+function select(id) { S.selected = id; S.settings = false; S.form = null; S.confirmDel = null; S.tab = 'mom'; S.regenOpen = false; S.viewKey = ''; render(); }
+const deleteMeeting = (id) => guard(async () => { await api('/api/discard', { id }); toast('Meeting deleted'); S.confirmDel = null; if (S.selected === id) S.selected = null; S.viewKey = ''; });
+async function guard(fn) { if (S.busy) return; S.busy = true; try { await fn(); } catch (e) { toast(e.message); } finally { S.busy = false; await poll(); } }
+const start = () => guard(async () => { const title = ($('title')?.value || '').trim(); await api('/api/start', { title }); S.lastTitle = ''; S.selected = null; S.settings = false; });
+const stop = () => guard(async () => { $('stop').disabled = true; const r = await api('/api/stop', {}); S.selected = r.id; S.settings = false; });
+const generate = (id, engine) => guard(async () => {
+  if (!engine) throw new Error('Add a model in Settings first');
+  const box = document.querySelector('textarea[id$="notes"]');
+  if (box) await api('/api/notes', { id, text: box.value });  // make sure the latest notes are used
+  S.engine = engine; S.pendingEngine = engine;
+  await api('/api/generate', { id, engine }); S.viewKey = '';
+});
+const discard = (id, del) => guard(async () => { await api('/api/discard', { id }); toast(del ? 'Meeting deleted' : 'Recording discarded'); S.selected = null; });
+
+async function poll() {
+  try {
+    const [st, ms] = await Promise.all([api('/api/state'), api('/api/meetings')]);
+    S.rec = st.recording; S.meetings = ms;
+    if (S.rec) S._lastRec = S.rec.id; else if (S._lastRec) { if (!S.selected) S.selected = S._lastRec; S._lastRec = null; }
+    render();
+  } catch (e) {
+    $('main').innerHTML = `<div class="center"><div class="err">Can’t reach the ${APP} service. Is it running?\nsystemctl --user start meeting-mom</div></div>`;
+    S.viewKey = '';
+  }
+}
+$('new').onclick = () => select(null);
+$('gear').onclick = () => { S.settings = !S.settings; S.form = null; S.viewKey = ''; render(); };
+$('q').addEventListener('input', () => { S.q = $('q').value; renderList(); });
+document.addEventListener('keydown', (e) => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+  if (e.key === 'Escape' && document.activeElement === $('q')) { $('q').value = ''; S.q = ''; $('q').blur(); renderList(); }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '/') { e.preventDefault(); $('q').focus(); }
+  else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); if (!S.rec) select(null); }
+  else if (e.key === ',') { S.settings = true; S.form = null; S.viewKey = ''; render(); }
+});
+// Deep links: #settings or #m=<meeting id>
+if (location.hash === '#settings') S.settings = true;
+else if (location.hash.startsWith('#m=')) S.selected = decodeURIComponent(location.hash.slice(3));
+api('/api/settings').then((g) => { S.me = g.my_name; if ($('greet')) $('greet').textContent = `${greeting()}, ${g.my_name}`; }).catch(() => {});
+// Load the model list before the first render, so pickers never show "no models" by mistake.
+loadEngines().finally(() => { poll(); setInterval(() => { if (!S.busy) poll(); }, 1000); });
+</script>
+</body>
+</html>
